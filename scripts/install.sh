@@ -681,7 +681,9 @@ elif [[ $arch == arm64 ]]; then
 elif [[ $arch == amd64 ]]; then
   releaseURL=$(curl -s "https://api.github.com/repos/UnchartedBull/OctoDash/releases/latest" | grep "browser_download_url.*amd64.deb" | cut -d '"' -f 4)
 fi
-dependencies="libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xdg-utils libatspi2.0-0 libuuid1 libappindicator3-1 libsecret-1-0 xserver-xorg ratpoison x11-xserver-utils xinit libgtk-3-0 bc desktop-file-utils libavahi-compat-libdnssd1 libpam0g-dev libx11-dev"
+# GTK and AT-SPI are pulled in by the .deb itself (libgtk-3-0t64 | libgtk-3-0, libatspi2.0-0t64 | libatspi2.0-0),
+# since their package names differ between Debian releases on 32-bit architectures.
+dependencies="libnotify4 libnss3 libxss1 libxtst6 xdg-utils libuuid1 libappindicator3-1 libsecret-1-0 xserver-xorg ratpoison x11-xserver-utils xinit bc desktop-file-utils libavahi-compat-libdnssd1 libpam0g-dev libx11-dev"
 IFS='/' read -ra version <<< "$releaseURL"
 
 echo "Installing OctoDash "${version[7]}, $arch""
@@ -753,7 +755,7 @@ echo "Installing OctoDash "${version[7]}, $arch" ..."
 cd ~
 wget -O octodash.deb $releaseURL -q --show-progress
 
-sudo dpkg -i octodash.deb
+sudo apt-get -qq install -y ./octodash.deb
 
 rm octodash.deb
 
