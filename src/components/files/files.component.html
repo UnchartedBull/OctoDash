@@ -65,9 +65,11 @@
             [ngClass]="[file.successful ?? 'files__object--unknown']">
             <img [src]="file.thumbnail$ | async" class="files__icon" />
             <div class="files__info">
-              <span class="files__info-value">
-                {{ file.size }}<span class="files__info-unit" i18n="@@files-mb-2">mb</span>
-              </span>
+              @if (file.size !== undefined) {
+                <span class="files__info-value">
+                  {{ file.size }}<span class="files__info-unit" i18n="@@files-mb-2">mb</span>
+                </span>
+              }
               @if (file.hasOwnProperty('filamentWeight')) {
                 <span class="files__info-value">
                   {{ file.filamentWeight }}<span class="files__info-unit" i18n="@@files-g">g</span>
@@ -94,13 +96,15 @@
     <div class="file__wrapper" (click)="stopPropagation($event)">
       <span class="file__name">{{ fileDetail.name }}</span>
       <span class="file__directory">{{ fileDetail.path }}</span>
-      @if (fileDetail.hasOwnProperty('date')) {
+      @if (fileDetail.date !== undefined) {
         <span class="file__creation-date">{{ fileDetail.date }}</span>
       }
       <img [src]="fileDetail.thumbnail$ | async" class="file__render" />
       <table class="file__details">
         <tr>
-          <td>{{ fileDetail.size }}<span class="file__details-name" i18n="@@files-mb-3">mb</span></td>
+          @if (fileDetail.size !== undefined) {
+            <td>{{ fileDetail.size }}<span class="file__details-name" i18n="@@files-mb-3">mb</span></td>
+          }
           @if (fileDetail.hasOwnProperty('printTime')) {
             <td>{{ fileDetail.printTime }}<span class="file__details-name" i18n="@@files-h-2">h</span></td>
           }

@@ -47,7 +47,7 @@ export class FilesOctoprintService implements FilesService {
                 origin: fileOrFolder.origin,
                 path: '/' + fileOrFolder.origin + '/' + fileOrFolder.path,
                 name: fileOrFolder.display,
-                size: this.conversionService.convertByteToMegabyte(fileOrFolder.size),
+                size: this.formatSize(fileOrFolder.size),
               } as Folder);
             }
 
@@ -56,8 +56,11 @@ export class FilesOctoprintService implements FilesService {
                 origin: fileOrFolder.origin,
                 path: '/' + fileOrFolder.origin + '/' + fileOrFolder.path,
                 name: fileOrFolder.display,
-                date: this.conversionService.convertDateToString(new Date(fileOrFolder.date)),
-                size: this.conversionService.convertByteToMegabyte(fileOrFolder.size),
+                date:
+                  fileOrFolder.date != null
+                    ? this.conversionService.convertDateToString(new Date(fileOrFolder.date))
+                    : undefined,
+                size: this.formatSize(fileOrFolder.size),
                 ...(fileOrFolder.gcodeAnalysis
                   ? {
                       successful:
@@ -128,8 +131,9 @@ export class FilesOctoprintService implements FilesService {
             origin: file.origin,
             path: '/' + file.origin + '/' + file.path,
             name: file.name,
-            date: this.conversionService.convertDateToString(new Date(file.date * 1000)),
-            size: this.conversionService.convertByteToMegabyte(file.size),
+            date:
+              file.date != null ? this.conversionService.convertDateToString(new Date(file.date * 1000)) : undefined,
+            size: this.formatSize(file.size),
             thumbnail$: this.getThumbnailUrl(file),
             ...(file.gcodeAnalysis
               ? {
@@ -142,6 +146,11 @@ export class FilesOctoprintService implements FilesService {
           } as File;
         }),
       );
+  }
+
+  // OctoPrint 2.0 reports no size or date for files on the printer's storage
+  private formatSize(bytes: number): string | undefined {
+    return bytes != null ? this.conversionService.convertByteToMegabyte(bytes) : undefined;
   }
 
   public getThumbnail(filePath: string): Observable<string> {

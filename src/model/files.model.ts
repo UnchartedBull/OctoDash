@@ -9,14 +9,14 @@ export interface Folder {
   origin: string;
   path: string;
   name: string;
-  size: string;
+  size?: string;
 }
 
 export interface File {
   origin: string;
   path: string;
   name: string;
-  size: string;
+  size?: string;
   thumbnail$: Observable<string>;
   printTime?: string;
   filamentWeight?: number;
