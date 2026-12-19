@@ -21,7 +21,7 @@ cd ~
 
 wget -O octodash.deb $releaseURL -q --show-progress
 
-sudo dpkg -i octodash.deb
+sudo apt-get -qq install -y ./octodash.deb
 
 rm octodash.deb
 
