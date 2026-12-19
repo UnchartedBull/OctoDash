@@ -62,7 +62,12 @@ export class FilesComponent {
             mergedDirectory.length > 0 &&
             !(mergedDirectory[0]?.name === 'local' && mergedDirectory[1]?.name == 'sdcard')
           ) {
-            this.currentFolder = mergedDirectory[0]?.path.startsWith('/sdcard') ? '/sdcard' : '/local';
+            const firstPath = mergedDirectory[0]?.path;
+            this.currentFolder = firstPath?.startsWith('/sdcard')
+              ? '/sdcard'
+              : firstPath?.startsWith('/printer')
+                ? '/printer'
+                : '/local';
             this.homeFolder = this.currentFolder;
           } else {
             this.currentFolder = folderPath;

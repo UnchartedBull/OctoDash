@@ -47,7 +47,7 @@ export class FilesOctoprintService implements FilesService {
                 origin: fileOrFolder.origin,
                 path: '/' + fileOrFolder.origin + '/' + fileOrFolder.path,
                 name: fileOrFolder.display,
-                size: this.conversionService.convertByteToMegabyte(fileOrFolder.size),
+                size: this.formatSize(fileOrFolder.size),
               } as Folder);
             }
 
@@ -56,8 +56,11 @@ export class FilesOctoprintService implements FilesService {
                 origin: fileOrFolder.origin,
                 path: '/' + fileOrFolder.origin + '/' + fileOrFolder.path,
                 name: fileOrFolder.display,
-                date: this.conversionService.convertDateToString(new Date(fileOrFolder.date)),
-                size: this.conversionService.convertByteToMegabyte(fileOrFolder.size),
+                date:
+                  fileOrFolder.date != null
+                    ? this.conversionService.convertDateToString(new Date(fileOrFolder.date))
+                    : undefined,
+                size: this.formatSize(fileOrFolder.size),
                 ...(fileOrFolder.gcodeAnalysis
                   ? {
                       successful:
@@ -83,11 +86,16 @@ export class FilesOctoprintService implements FilesService {
         }),
         map((directory: Directory) => {
           if (folderPath === '/') {
-            const localCount = _.sumBy(_.concat(directory.files, directory.folders), (fileOrFolder: File & Folder) =>
+            const fileList = _.concat(directory.files, directory.folders);
+            // OctoPrint 2.0 renamed the printer's SD card storage from "sdcard" to "printer"
+            const sdCardOrigin = fileList.some(fileOrFolder => fileOrFolder.origin === 'printer')
+              ? 'printer'
+              : 'sdcard';
+            const localCount = _.sumBy(fileList, (fileOrFolder: File & Folder) =>
               fileOrFolder.origin === 'local' ? 1 : 0,
             );
-            const sdCardCount = _.sumBy(_.concat(directory.files, directory.folders), (fileOrFolder: File & Folder) =>
-              fileOrFolder.origin === 'sdcard' ? 1 : 0,
+            const sdCardCount = _.sumBy(fileList, (fileOrFolder: File & Folder) =>
+              fileOrFolder.origin === sdCardOrigin ? 1 : 0,
             );
 
             if (localCount > 0 && sdCardCount > 0) {
@@ -99,8 +107,8 @@ export class FilesOctoprintService implements FilesService {
                   size: undefined,
                 },
                 {
-                  origin: 'sdcard',
-                  path: '/sdcard',
+                  origin: sdCardOrigin,
+                  path: '/' + sdCardOrigin,
                   name: $localize`:@@sdcard:sdcard`,
                   size: undefined,
                 },
@@ -123,8 +131,9 @@ export class FilesOctoprintService implements FilesService {
             origin: file.origin,
             path: '/' + file.origin + '/' + file.path,
             name: file.name,
-            date: this.conversionService.convertDateToString(new Date(file.date * 1000)),
-            size: this.conversionService.convertByteToMegabyte(file.size),
+            date:
+              file.date != null ? this.conversionService.convertDateToString(new Date(file.date * 1000)) : undefined,
+            size: this.formatSize(file.size),
             thumbnail$: this.getThumbnailUrl(file),
             ...(file.gcodeAnalysis
               ? {
@@ -137,6 +146,11 @@ export class FilesOctoprintService implements FilesService {
           } as File;
         }),
       );
+  }
+
+  // OctoPrint 2.0 reports no size or date for files on the printer's storage
+  private formatSize(bytes: number): string | undefined {
+    return bytes != null ? this.conversionService.convertByteToMegabyte(bytes) : undefined;
   }
 
   public getThumbnail(filePath: string): Observable<string> {
